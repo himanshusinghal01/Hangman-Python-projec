@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hangman Game</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f4f4;
+    }
+    h1 {
+      color: #333;
+    }
+    #word {
+      font-size: 30px;
+      letter-spacing: 10px;
+      margin: 20px;
+    }
+    #letters button {
+      margin: 5px;
+      padding: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #hangman {
+      white-space: pre;
+      font-family: monospace;
+      margin: 20px;
+    }
+    #message {
+      font-size: 22px;
+      margin-top: 20px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Hangman Game</h1>
+
+<div id="hangman"></div>
+<div id="word"></div>
+<div id="letters"></div>
+<div id="message"></div>
+
+<script>
+const wordList = [
+  "apple","banana","tiger","python","laptop","keyboard","internet",
+  "developer","hangman","programming","computer","science","database",
+  "network","software","hardware","monitor","printer","speaker",
+  "microphone","mobile","charger","battery","browser","website",
+  "application","function","variable","condition","iteration",
+  "algorithm","compiler","debugging","framework","library","react",
+  "javascript","backend","frontend","server","client","cloud",
+  "storage","security","encryption","authentication","authorization",
+  "virtual","container","deployment"
+];
+
+const stages = [
+` 
+  +---+
+  |   |
+  O   |
+ /|\\  |
+ / \\  |
+      |
+=========
+`,
+`
+  +---+
+  |   |
+  O   |
+ /|\\  |
+ /    |
+      |
+=========
+`,
+`
+  +---+
+  |   |
+  O   |
+ /|\\  |
+      |
+      |
+=========
+`,
+`
+  +---+
+  |   |
+  O   |
+ /|   |
+      |
+      |
+=========
+`,
+`
+  +---+
+  |   |
+  O   |
+  |   |
+      |
+      |
+=========
+`,
+`
+  +---+
+  |   |
+  O   |
+      |
+      |
+      |
+=========
+`,
+`
+  +---+
+  |   |
+      |
+      |
+      |
+      |
+=========
+`
+];
+
+let chosenWord = wordList[Math.floor(Math.random() * wordList.length)];
+let correctLetters = [];
+let lives = 6;
+let gameOver = false;
+
+const wordDiv = document.getElementById("word");
+const lettersDiv = document.getElementById("letters");
+const hangmanDiv = document.getElementById("hangman");
+const messageDiv = document.getElementById("message");
+
+function displayWord() {
+  let display = "";
+  for (let char of chosenWord) {
+    if (correctLetters.includes(char)) {
+      display += char + " ";
+    } else {
+      display += "_ ";
+    }
+  }
+  wordDiv.innerText = display;
+
+  if (!display.includes("_")) {
+    messageDiv.innerText = "🎉 You Win!";
+    gameOver = true;
+  }
+}
+
+function updateHangman() {
+  hangmanDiv.innerText = stages[lives];
+}
+
+function createButtons() {
+  for (let i = 97; i <= 122; i++) {
+    let letter = String.fromCharCode(i);
+    let btn = document.createElement("button");
+    btn.innerText = letter;
+
+    btn.onclick = function () {
+      if (gameOver) return;
+
+      btn.disabled = true;
+
+      if (chosenWord.includes(letter)) {
+        correctLetters.push(letter);
+      } else {
+        lives--;
+      }
+
+      displayWord();
+      updateHangman();
+
+      if (lives === 0) {
+        messageDiv.innerText = "💀 You Lose! Word: " + chosenWord;
+        gameOver = true;
+      }
+    };
+
+    lettersDiv.appendChild(btn);
+  }
+}
+
+// Init
+displayWord();
+updateHangman();
+createButtons();
+</script>
+
+</body>
+</html>
